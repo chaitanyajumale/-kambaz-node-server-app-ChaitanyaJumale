@@ -4,12 +4,12 @@ import "dotenv/config";
 import session from "express-session";
 import Hello from "./Hello.js";
 import Lab5 from "./lab5/index.js";
-import db from "../kambaz-next-js/Kambaz/Database/index.js";
-import UserRoutes from "../kambaz-next-js/Kambaz/Users/routes.js";
-import CourseRoutes from "../kambaz-next-js/Kambaz/Courses/routes.js";
-import ModulesRoutes from "../kambaz-next-js/Kambaz/Modules/routes.js";
-import AssignmentRoutes from "../kambaz-next-js/Kambaz/Assignments/routes.js";
-import EnrollmentRoutes from "../kambaz-next-js/Kambaz/Enrollments/routes.js";
+import db from "./Kambaz/Database/index.js";
+import UserRoutes from "./Kambaz/Users/routes.js";
+import CourseRoutes from "./Kambaz/Courses/routes.js";
+import ModulesRoutes from "./Kambaz/Modules/routes.js";
+import AssignmentRoutes from "./Kambaz/Assignments/routes.js";
+import EnrollmentRoutes from "./Kambaz/Enrollments/routes.js";
 
 const app = express();
 
