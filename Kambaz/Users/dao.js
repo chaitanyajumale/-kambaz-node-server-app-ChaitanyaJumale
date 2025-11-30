@@ -1,61 +1,48 @@
+import model from "./model.js";
 import { v4 as uuidv4 } from "uuid";
 
-export default function UsersDao(db) {
+export default function UsersDao() {
   const createUser = (user) => {
-
     const newUser = { 
       ...user, 
       _id: user._id || uuidv4() 
     };
-    db.users = [...db.users, newUser];
-    return newUser;
+    return model.create(newUser);
   };
   
-  const findAllUsers = () => db.users;
+  const findAllUsers = () => model.find();
   
-  const findUserById = (userId) => db.users.find((user) => user._id === userId);
+  const findUserById = (userId) => model.findById(userId);
   
-  const findUserByUsername = (username) => db.users.find((user) => user.username === username);
+  const findUserByUsername = (username) => model.findOne({ username: username });
   
   const findUserByCredentials = (username, password) =>
-    db.users.find((user) => user.username === username && user.password === password);
+    model.findOne({ username, password });
+  
+  const findUsersByRole = (role) => model.find({ role });
+  
+  const findUsersByPartialName = (partialName) => {
+    const regex = new RegExp(partialName, "i");
+    return model.find({
+      $or: [{ firstName: { $regex: regex } }, { lastName: { $regex: regex } }],
+    });
+  };
   
   const updateUser = (userId, userUpdates) => {
-    delete userUpdates._id;
-    
-    db.users = db.users.map((u) => 
-      u._id === userId ? { ...u, ...userUpdates } : u
-    );
-
-    return db.users.find((u) => u._id === userId);
+    return model.updateOne({ _id: userId }, { $set: userUpdates });
   };
   
-  const deleteUser = (userId) => {
-    db.users = db.users.filter((u) => u._id !== userId);
-  };
+  const deleteUser = (userId) => model.deleteOne({ _id: userId });
   
   const findCoursesForUser = (userId) => {
-    const enrollments = db.enrollments.filter((e) => e.user === userId);
-    const courses = enrollments.map((e) => 
-      db.courses.find((c) => c._id === e.course)
-    ).filter(Boolean);
-    return courses;
+    return [];
   };
   
   const enrollUserInCourse = (userId, courseId) => {
-    const enrollment = {
-      _id: uuidv4(),
-      user: userId,
-      course: courseId
-    };
-    db.enrollments.push(enrollment);
-    return enrollment;
+    return { _id: uuidv4(), user: userId, course: courseId };
   };
   
   const unenrollUserFromCourse = (userId, courseId) => {
-    db.enrollments = db.enrollments.filter(
-      (e) => !(e.user === userId && e.course === courseId)
-    );
   };
   
   return {
@@ -64,6 +51,8 @@ export default function UsersDao(db) {
     findUserById, 
     findUserByUsername, 
     findUserByCredentials, 
+    findUsersByRole,
+    findUsersByPartialName,
     updateUser, 
     deleteUser,
     findCoursesForUser,

@@ -1,62 +1,55 @@
-import { v4 as uuidv4 } from "uuid";
+import model from "./model.js";
 
-export default function EnrollmentsDao(db) {
+export default function EnrollmentsDao() {
+  async function findCoursesForUser(userId) {
+    const enrollments = await model.find({ user: userId }).populate("course");
+    return enrollments.map((enrollment) => enrollment.course);
+  }
+
+  async function findUsersForCourse(courseId) {
+    const enrollments = await model.find({ course: courseId }).populate("user");
+    return enrollments.map((enrollment) => enrollment.user);
+  }
+
   function enrollUserInCourse(userId, courseId) {
-    const existing = db.enrollments.find(
-      e => e.user === userId && e.course === courseId
-    );
-    
-    if (existing) {
-      console.log(`User ${userId} already enrolled in ${courseId}`);
-      return existing;
-    }
-    
-    const enrollment = { 
-      _id: uuidv4(), 
-      user: userId, 
-      course: courseId 
-    };
-
-    db.enrollments.push(enrollment);
-    console.log(`Enrolled user ${userId} in course ${courseId}. Total enrollments: ${db.enrollments.length}`);
-    return enrollment;
+    return model.create({
+      user: userId,
+      course: courseId,
+      _id: `${userId}-${courseId}`,
+    });
   }
 
   function unenrollUserFromCourse(userId, courseId) {
-    const initialLength = db.enrollments.length;
+    return model.deleteOne({ user: userId, course: courseId });
+  }
 
-    db.enrollments = db.enrollments.filter(
-      (enrollment) => !(enrollment.user === userId && enrollment.course === courseId)
-    );
-    
-    console.log(`Unenrolled user ${userId} from course ${courseId}. Enrollments: ${initialLength} -> ${db.enrollments.length}`);
-    return { success: true };
+  function unenrollAllUsersFromCourse(courseId) {
+    return model.deleteMany({ course: courseId });
   }
 
   function findEnrollmentsForUser(userId) {
-    const userEnrollments = db.enrollments.filter((enrollment) => enrollment.user === userId);
-    console.log(`Found ${userEnrollments.length} enrollments for user ${userId}`);
-    return userEnrollments;
+    return model.find({ user: userId });
   }
 
   function findEnrollmentsForCourse(courseId) {
-    return db.enrollments.filter((enrollment) => enrollment.course === courseId);
+    return model.find({ course: courseId });
   }
 
-  function isUserEnrolledInCourse(userId, courseId) {
-    return db.enrollments.some(
-      (enrollment) => enrollment.user === userId && enrollment.course === courseId
-    );
+  async function isUserEnrolledInCourse(userId, courseId) {
+    const enrollment = await model.findOne({ user: userId, course: courseId });
+    return !!enrollment;
   }
 
   function getAllEnrollments() {
-    console.log("All enrollments in database:", db.enrollments);
-    return db.enrollments;
+    return model.find();
   }
 
   return {
+    findCoursesForUser,
+    findUsersForCourse,
     enrollUserInCourse,
     unenrollUserFromCourse,
+    unenrollAllUsersFromCourse,
     findEnrollmentsForUser,
     findEnrollmentsForCourse,
     isUserEnrolledInCourse,
