@@ -10,4 +10,4 @@ const courseSchema = new mongoose.Schema({
  },
  { collection: "courses" }
 );
-export default courseSchema;
+export default courseSchema; 

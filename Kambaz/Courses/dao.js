@@ -1,7 +1,9 @@
 import model from "./model.js";
 import { v4 as uuidv4 } from "uuid";
+import AssignmentsDao from "../Assignments/dao.js";
 
 export default function CoursesDao() {
+  const assignmentsDao = AssignmentsDao();
   
   const findAllCourses = () => {
     return model.find({}, { name: 1, description: 1 });
@@ -9,17 +11,6 @@ export default function CoursesDao() {
   
   const findCourseById = (courseId) => {
     return model.findById(courseId);
-  };
-  
-  const findCoursesForEnrolledUser = async (userId, enrollments) => {
-    const courses = await model.find({}, { name: 1, description: 1 });
-    const enrolledCourses = courses.filter((course) =>
-      enrollments.some(
-        (enrollment) =>
-          enrollment.user === userId && enrollment.course === course._id
-      )
-    );
-    return enrolledCourses;
   };
   
   const createCourse = (course) => {
@@ -39,32 +30,44 @@ export default function CoursesDao() {
     return model.updateOne({ _id: courseId }, { $set: courseUpdates });
   };
   
-  const findModulesForCourse = (courseId) => {
-    return [];
-  };
-  
-  const createModule = (moduleData) => {
-    return { _id: uuidv4(), ...moduleData };
-  };
+  // REMOVE THESE TWO - They're in ModulesDao
+  // const findModulesForCourse = (courseId) => {
+  //   return [];
+  // };
+  // const createModule = (moduleData) => {
+  //   return { _id: uuidv4(), ...moduleData };
+  // };
 
   const findAssignmentsForCourse = (courseId) => {
-    return [];
+    return assignmentsDao.findAssignmentsForCourse(courseId);
   };
   
   const createAssignment = (assignment) => {
-    return { _id: uuidv4(), ...assignment };
+    return assignmentsDao.createAssignment(assignment);
+  };
+
+  const updateAssignment = (assignmentId, assignmentUpdates) => {
+    return assignmentsDao.updateAssignment(assignmentId, assignmentUpdates);
+  };
+
+  const deleteAssignment = (assignmentId) => {
+    return assignmentsDao.deleteAssignment(assignmentId);
+  };
+
+  const findAssignmentById = (assignmentId) => {
+    return assignmentsDao.findAssignmentById(assignmentId);
   };
   
   return {
     findAllCourses,
     findCourseById,
-    findCoursesForEnrolledUser,
     createCourse,
     updateCourse,
     deleteCourse,
-    findModulesForCourse,
-    createModule,
     findAssignmentsForCourse,
-    createAssignment
+    createAssignment,
+    updateAssignment,
+    deleteAssignment,
+    findAssignmentById
   };
 }

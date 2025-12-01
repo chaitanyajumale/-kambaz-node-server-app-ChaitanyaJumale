@@ -1,43 +1,36 @@
+import model from "./model.js";
 import { v4 as uuidv4 } from "uuid";
 
-export default function AssignmentsDao(db) {
-  function findAssignmentsForCourse(courseId) {
-    const { assignments } = db;
-    return assignments.filter((assignment) => assignment.course === courseId);
-  }
+export default function AssignmentsDao() {
+  const findAssignmentsForCourse = (courseId) => {
+    return model.find({ course: courseId });
+  };
 
-  function createAssignment(assignment) {
-    const newAssignment = { ...assignment, _id: uuidv4() };
-    db.assignments = [...db.assignments, newAssignment];
-    return newAssignment;
-  }
+  const createAssignment = (assignment) => {
+    const newAssignment = {
+      ...assignment,
+      _id: assignment._id || uuidv4()
+    };
+    return model.create(newAssignment);
+  };
 
-  function deleteAssignment(assignmentId) {
-    const { assignments } = db;
-    db.assignments = assignments.filter(
-      (assignment) => assignment._id !== assignmentId
-    );
-  }
+  const updateAssignment = (assignmentId, assignmentUpdates) => {
+    return model.updateOne({ _id: assignmentId }, { $set: assignmentUpdates });
+  };
 
-  function updateAssignment(assignmentId, assignmentUpdates) {
-    const { assignments } = db;
-    const assignment = assignments.find(
-      (assignment) => assignment._id === assignmentId
-    );
-    Object.assign(assignment, assignmentUpdates);
-    return assignment;
-  }
+  const deleteAssignment = (assignmentId) => {
+    return model.deleteOne({ _id: assignmentId });
+  };
 
-  function findAssignmentById(assignmentId) {
-    const { assignments } = db;
-    return assignments.find((assignment) => assignment._id === assignmentId);
-  }
+  const findAssignmentById = (assignmentId) => {
+    return model.findOne({ _id: assignmentId });
+  };
 
   return {
     findAssignmentsForCourse,
     createAssignment,
-    deleteAssignment,
     updateAssignment,
+    deleteAssignment,
     findAssignmentById
   };
 }

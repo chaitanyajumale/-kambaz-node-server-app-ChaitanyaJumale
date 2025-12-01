@@ -24,6 +24,40 @@ export default function CourseRoutes(app) {
     res.json(courses);
   };
 
+  const findUsersForCourse = async (req, res) => {
+    const { cid } = req.params;
+    const users = await enrollmentsDao.findUsersForCourse(cid);
+    res.json(users);
+  };
+
+  const enrollUserInCourse = async (req, res) => {
+    let { uid, cid } = req.params;
+    if (uid === "current") {
+      const currentUser = req.session["currentUser"];
+      if (!currentUser) {
+        res.sendStatus(401);
+        return;
+      }
+      uid = currentUser._id;
+    }
+    const status = await enrollmentsDao.enrollUserInCourse(uid, cid);
+    res.json(status);
+  };
+
+  const unenrollUserFromCourse = async (req, res) => {
+    let { uid, cid } = req.params;
+    if (uid === "current") {
+      const currentUser = req.session["currentUser"];
+      if (!currentUser) {
+        res.sendStatus(401);
+        return;
+      }
+      uid = currentUser._id;
+    }
+    const status = await enrollmentsDao.unenrollUserFromCourse(uid, cid);
+    res.json(status);
+  };
+
   const createCourse = async (req, res) => {
     const currentUser = req.session["currentUser"];
     
@@ -66,39 +100,15 @@ export default function CourseRoutes(app) {
     }
   };
 
-  const findModulesForCourse = async (req, res) => {
-    const courseId = req.params.courseId;
-    const modules = await dao.findModulesForCourse(courseId);
-    res.json(modules);
-  };
-  
-  const createModule = async (req, res) => {
-    const currentUser = req.session["currentUser"];
-    const courseId = req.params.courseId;
-    
-    if (!currentUser || currentUser.role !== "FACULTY") {
-      res.status(403).json({ message: "Only faculty can create modules" });
-      return;
-    }
-    
-    const moduleData = {
-      ...req.body,
-      course: courseId
-    };
-    
-    const newModule = await dao.createModule(moduleData);
-    res.json(newModule);
-  };
-
   const findAssignmentsForCourse = async (req, res) => {
-    const courseId = req.params.courseId;
+    const { courseId } = req.params;
     const assignments = await dao.findAssignmentsForCourse(courseId);
     res.json(assignments);
   };
   
   const createAssignment = async (req, res) => {
     const currentUser = req.session["currentUser"];
-    const courseId = req.params.courseId;
+    const { courseId } = req.params;
     
     if (!currentUser || currentUser.role !== "FACULTY") {
       res.status(403).json({ message: "Only faculty can create assignments" });
@@ -114,16 +124,41 @@ export default function CourseRoutes(app) {
     res.json(newAssignment);
   };
 
+  const updateAssignment = async (req, res) => {
+    const { assignmentId } = req.params;
+    const assignmentUpdates = req.body;
+    const status = await dao.updateAssignment(assignmentId, assignmentUpdates);
+    res.json(status);
+  };
+
+  const deleteAssignment = async (req, res) => {
+    const { assignmentId } = req.params;
+    const status = await dao.deleteAssignment(assignmentId);
+    res.json(status);
+  };
+
+  const findAssignmentById = async (req, res) => {
+    const { assignmentId } = req.params;
+    const assignment = await dao.findAssignmentById(assignmentId);
+    if (assignment) {
+      res.json(assignment);
+    } else {
+      res.status(404).json({ message: "Assignment not found" });
+    }
+  };
+
   app.get("/api/courses", findAllCourses);
   app.get("/api/courses/:userId/enrolled", findCoursesForEnrolledUser);
+  app.get("/api/courses/:cid/users", findUsersForCourse);
+  app.post("/api/users/:uid/courses/:cid", enrollUserInCourse);
+  app.delete("/api/users/:uid/courses/:cid", unenrollUserFromCourse);
   app.post("/api/courses", createCourse);
   app.get("/api/courses/:courseId", findCourseById);
   app.put("/api/courses/:courseId", updateCourse);
   app.delete("/api/courses/:courseId", deleteCourse);
-
-  app.get("/api/courses/:courseId/modules", findModulesForCourse);
-  app.post("/api/courses/:courseId/modules", createModule);
-  
   app.get("/api/courses/:courseId/assignments", findAssignmentsForCourse);
   app.post("/api/courses/:courseId/assignments", createAssignment);
+  app.get("/api/assignments/:assignmentId", findAssignmentById);
+  app.put("/api/assignments/:assignmentId", updateAssignment);
+  app.delete("/api/assignments/:assignmentId", deleteAssignment);
 }
